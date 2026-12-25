@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   quality:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -168,7 +168,7 @@ jobs:
             internal/native/assets/*
 
   benchmarks:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -195,19 +195,31 @@ jobs:
 
   mipsle:
     name: CGO Linux mipsle (QEMU)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: '1.27.5'
-      - run: sudo apt-get update && sudo apt-get install -y gcc-mipsel-linux-gnu libc6-dev-mipsel-cross qemu-user
-      - run: scripts/test-mipsle.sh
+      - name: Cross-compile and test mipsle in Ubuntu 24.04 container
+        run: |
+          # Ubuntu 26.04 dropped gcc-mipsel-linux-gnu / libc6-dev-mipsel-cross.
+          docker run --rm \
+            -v "$PWD:/src" \
+            -v "$(go env GOROOT):/usr/local/go:ro" \
+            -w /src \
+            ubuntu:24.04 bash -ec '
+              export PATH="/usr/local/go/bin:$PATH"
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends ca-certificates gcc-mipsel-linux-gnu libc6-dev-mipsel-cross qemu-user
+              bash scripts/test-mipsle.sh
+            '
 
   freebsd:
     name: CGO and PureGo FreeBSD amd64
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -264,7 +276,7 @@ jobs:
 
   android:
     name: CGO Android ${{ matrix.arch }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
