@@ -22,7 +22,7 @@ import (
 	"unsafe"
 )
 
-const Version = "3.54.1"
+const Version = "3.55.0"
 
 // Symbol returns a compiler-typed address of a function in the linked engine.
 func Symbol(name string) (uintptr, error) {
